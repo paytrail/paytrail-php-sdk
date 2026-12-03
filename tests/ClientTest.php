@@ -164,6 +164,7 @@ class ClientTest extends PaymentRequestTestCase
         try {
             $res = $this->client->getPaymentStatus($psr);
             $this->assertEquals('new', $res->getStatus());
+            $this->assertNull($res->getCardInfo());
             $this->assertEquals($transactionId, $res->getTransactionId());
         } catch (HmacException | ValidationException $e) {
             $this->fail($e->getMessage());
@@ -286,6 +287,12 @@ class ClientTest extends PaymentRequestTestCase
         $res = $client->getPaymentStatus($psr);
         $this->assertEquals('ok', $res->getStatus());
         $this->assertEquals($res->getTransactionId(), $transactionId);
+
+        $cardInfo = $res->getCardInfo();
+        $this->assertNotNull($cardInfo);
+        $this->assertSame('0024', $cardInfo->getPartialPan());
+        $this->assertSame('FI', $cardInfo->getCountryCode());
+        $this->assertSame('415301', $cardInfo->getBin());
     }
 
     public function testMitPaymentRequestCharge()
