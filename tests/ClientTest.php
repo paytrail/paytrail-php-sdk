@@ -164,6 +164,7 @@ class ClientTest extends PaymentRequestTestCase
         try {
             $res = $this->client->getPaymentStatus($psr);
             $this->assertEquals('new', $res->getStatus());
+            $this->assertNull($res->getCardInfo());
             $this->assertEquals($transactionId, $res->getTransactionId());
         } catch (HmacException | ValidationException $e) {
             $this->fail($e->getMessage());
@@ -216,13 +217,13 @@ class ClientTest extends PaymentRequestTestCase
 
     public function testGetTokenRequest()
     {
-        //  To update after 11/2026
+        //  To update after 11/2032
         //  Get new tokenization_id, card and customer details.
         //  'add-card' action will return tokenization_id,
         //  and with tokenization_id we could get card and customer details.
         //  Card used: 0024 https://docs.paytrail.com/#/payment-method-providers?id=test-cards-for-payments
 
-        $checkoutTokenizationId = 'b34e5821-2a85-4840-8b27-21ef81168bec';
+        $checkoutTokenizationId = '4b006df6-8a57-4817-bf34-94fdc419d43f';
 
         $client = $this->client;
 
@@ -236,23 +237,23 @@ class ClientTest extends PaymentRequestTestCase
         $responseJsonData = $response->jsonSerialize();
 
         $expectedArray = [
-            'token' => '798b445a-2216-46b7-ad1a-000f40ced6e8',
+            'token' => '75d250a7-7c11-43d4-92e6-80ebd590c276',
             'card' => [
                 'type' => 'Visa',
                 'bin' => '415301',
                 'partial_pan' => '0024',
-                'expire_year' => '2026',
+                'expire_year' => '2032',
                 'expire_month' => '11',
                 'cvc_required' => 'not_tested',
                 'funding' => 'debit',
                 'category' => 'unknown',
                 'country_code' => 'FI',
                 'pan_fingerprint' => '693a68deec6d6fa363c72108f8d656d4fd0b6765f5457dd1c139523f4daaafce',
-                'card_fingerprint' => '24973f9037d418c0258ee61d90970c15a1c434a457d3974c9cdc12742f87c673'
+                'card_fingerprint' => 'dea988dbecef2a283f4cedeec9b43de580e32b5f15c60f202a5e6cf6cb8613f9'
             ],
             'customer' => [
-                'network_address' => '89.35.145.204',
-                'country_code' => 'PL'
+                'network_address' => $response->getCustomer()->getNetworkAddress(),
+                'country_code' => 'FI'
             ]
         ];
 
@@ -267,7 +268,7 @@ class ClientTest extends PaymentRequestTestCase
         $client = $this->client;
         $paymentRequest = $this->citPaymentRequest;
 
-        $citPaymentRequest = $paymentRequest->setToken('798b445a-2216-46b7-ad1a-000f40ced6e8');
+        $citPaymentRequest = $paymentRequest->setToken('75d250a7-7c11-43d4-92e6-80ebd590c276');
 
         $this->assertTrue($citPaymentRequest->validate());
 
@@ -286,6 +287,12 @@ class ClientTest extends PaymentRequestTestCase
         $res = $client->getPaymentStatus($psr);
         $this->assertEquals('ok', $res->getStatus());
         $this->assertEquals($res->getTransactionId(), $transactionId);
+
+        $cardInfo = $res->getCardInfo();
+        $this->assertNotNull($cardInfo);
+        $this->assertSame('0024', $cardInfo->getPartialPan());
+        $this->assertSame('FI', $cardInfo->getCountryCode());
+        $this->assertSame('415301', $cardInfo->getBin());
     }
 
     public function testMitPaymentRequestCharge()
@@ -293,7 +300,7 @@ class ClientTest extends PaymentRequestTestCase
         $client = $this->client;
         $paymentRequest = $this->mitPaymentRequest;
 
-        $mitPaymentRequest = $paymentRequest->setToken('798b445a-2216-46b7-ad1a-000f40ced6e8');
+        $mitPaymentRequest = $paymentRequest->setToken('75d250a7-7c11-43d4-92e6-80ebd590c276');
 
         $this->assertTrue($mitPaymentRequest->validate());
 
@@ -316,14 +323,14 @@ class ClientTest extends PaymentRequestTestCase
 
     public function testCitPaymentRequestCharge3DS()
     {
-        //  To update after 11/2026
+        //  To update after 11/2032
         //  Card required with 3DS
-        //  Card: 0170 https://docs.paytrail.com/#/payment-method-providers?id=test-cards-for-payments
+        //  Card: 1170 https://docs.paytrail.com/#/payment-method-providers?id=test-cards-for-payments
 
         $client = $this->client;
         $paymentRequest = $this->citPaymentRequest;
 
-        $citPaymentRequest = $paymentRequest->setToken('8d3cb70a-7911-42c4-81cd-5318a5f269a4');
+        $citPaymentRequest = $paymentRequest->setToken('cca3662a-7796-4221-9227-cf166d0d512c');
 
         $this->assertTrue($citPaymentRequest->validate());
 
@@ -338,7 +345,7 @@ class ClientTest extends PaymentRequestTestCase
         $client = $this->client;
         $paymentRequest = $this->citPaymentRequest;
 
-        $citPaymentRequest = $paymentRequest->setToken('798b445a-2216-46b7-ad1a-000f40ced6e8');
+        $citPaymentRequest = $paymentRequest->setToken('75d250a7-7c11-43d4-92e6-80ebd590c276');
 
         $this->assertTrue($citPaymentRequest->validate());
 
@@ -364,7 +371,7 @@ class ClientTest extends PaymentRequestTestCase
         $client = $this->client;
         $paymentRequest = $this->mitPaymentRequest;
 
-        $mitPaymentRequest = $paymentRequest->setToken('798b445a-2216-46b7-ad1a-000f40ced6e8');
+        $mitPaymentRequest = $paymentRequest->setToken('75d250a7-7c11-43d4-92e6-80ebd590c276');
 
         $this->assertTrue($mitPaymentRequest->validate());
 
@@ -390,7 +397,7 @@ class ClientTest extends PaymentRequestTestCase
         $client = $this->client;
         $paymentRequest = $this->citPaymentRequest;
 
-        $citPaymentRequest = $paymentRequest->setToken('8d3cb70a-7911-42c4-81cd-5318a5f269a4');
+        $citPaymentRequest = $paymentRequest->setToken('cca3662a-7796-4221-9227-cf166d0d512c');
 
         $this->assertTrue($citPaymentRequest->validate());
 
@@ -406,7 +413,7 @@ class ClientTest extends PaymentRequestTestCase
         $paymentRequest = $this->citPaymentRequest;
         $transactionId = 'c12e224e-806f-11ea-9de3-33451a6f6d70';
 
-        $citPaymentRequest = $paymentRequest->setToken('798b445a-2216-46b7-ad1a-000f40ced6e8');
+        $citPaymentRequest = $paymentRequest->setToken('75d250a7-7c11-43d4-92e6-80ebd590c276');
 
         $this->assertTrue($citPaymentRequest->validate());
 
@@ -420,7 +427,7 @@ class ClientTest extends PaymentRequestTestCase
         $paymentRequest = $this->mitPaymentRequest;
         $transactionId = 'c12e224e-806f-11ea-9de3-33451a6f6d70';
 
-        $mitPaymentRequest = $paymentRequest->setToken('798b445a-2216-46b7-ad1a-000f40ced6e8');
+        $mitPaymentRequest = $paymentRequest->setToken('75d250a7-7c11-43d4-92e6-80ebd590c276');
 
         $this->assertTrue($mitPaymentRequest->validate());
 
@@ -433,7 +440,7 @@ class ClientTest extends PaymentRequestTestCase
         $client = $this->client;
         $paymentRequest = $this->citPaymentRequest;
 
-        $citPaymentRequest = $paymentRequest->setToken('798b445a-2216-46b7-ad1a-000f40ced6e8');
+        $citPaymentRequest = $paymentRequest->setToken('75d250a7-7c11-43d4-92e6-80ebd590c276');
 
         $this->assertTrue($citPaymentRequest->validate());
 
@@ -458,7 +465,7 @@ class ClientTest extends PaymentRequestTestCase
         $client = $this->client;
         $paymentRequest = $this->mitPaymentRequest;
 
-        $mitPaymentRequest = $paymentRequest->setToken('798b445a-2216-46b7-ad1a-000f40ced6e8');
+        $mitPaymentRequest = $paymentRequest->setToken('75d250a7-7c11-43d4-92e6-80ebd590c276');
 
         $this->assertTrue($mitPaymentRequest->validate());
 
