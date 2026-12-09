@@ -7,7 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## Unreleased
 ### Changed
 - `CurlClient` now throws `ClientException` for all 4xx responses and `RequestException` for all 5xx responses, the same as with Guzzle (previously only 400 and 404 threw an exception)
-- Possibly breaking when using `CurlClient`: error responses that previously surfaced as `HmacException` or as an empty response now throw `ClientException` or `RequestException`
+- `CurlClient` now throws `RequestException` when no response is received (timeout, DNS failure, connection refused), the same as with Guzzle
+- Possibly breaking when using `CurlClient`: error responses and connection failures that previously surfaced as `HmacException` or as an empty response now throw `ClientException` or `RequestException`
 - `ClientException::getCode()` for 404 responses from `CurlClient` is now 404 instead of 0
 
 ### Fixed

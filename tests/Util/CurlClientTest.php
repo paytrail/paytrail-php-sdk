@@ -90,6 +90,20 @@ class CurlClientTest extends TestCase
         }
     }
 
+    public function testConnectionFailureThrowsRequestException(): void
+    {
+        // Nothing listens on port 1, so the connection is refused without leaving the machine.
+        $client = new CurlClient('http://127.0.0.1:1', 1);
+
+        try {
+            $client->request('GET', '/merchants/payment-providers', []);
+            $this->fail('Expected a RequestException when the connection fails');
+        } catch (RequestException $exception) {
+            $this->assertSame(CURLE_COULDNT_CONNECT, $exception->getCode());
+            $this->assertNotSame('', $exception->getMessage());
+        }
+    }
+
     /**
      * Call the protected CurlClient::createResponse() without making a request.
      */

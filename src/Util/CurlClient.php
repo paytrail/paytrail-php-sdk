@@ -45,6 +45,15 @@ class CurlClient
 
         $response = curl_exec($curl);
 
+        // No response at all (timeout, DNS failure, connection refused), same as Guzzle's ConnectException.
+        if ($response === false) {
+            $exception = new RequestException(curl_error($curl), curl_errno($curl));
+            if (PHP_VERSION_ID < 80000) {
+                curl_close($curl);
+            }
+            throw $exception;
+        }
+
         $statusCode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
 
         $header_size = curl_getinfo($curl, CURLINFO_HEADER_SIZE);
