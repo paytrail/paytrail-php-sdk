@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `CurlClient` now throws `RequestException` when no response is received (timeout, DNS failure, connection refused), the same as with Guzzle
 - Possibly breaking when using `CurlClient`: error responses and connection failures that previously surfaced as `HmacException` or as an empty response now throw `ClientException` or `RequestException`
 - `ClientException::getCode()` for 404 responses from `CurlClient` is now 404 instead of 0
+- Possibly breaking when using `CurlClient`: the server's TLS certificate is now verified, the same as with Guzzle. Servers without up-to-date CA certificates now get a `RequestException` instead of connecting
 
 ### Fixed
 - `ClientException` thrown by `CurlClient` now has `getResponseBody()` and `getResponseCode()` set, the same as with Guzzle

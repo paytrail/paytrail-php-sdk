@@ -31,7 +31,6 @@ class CurlClient
     {
         $curl = curl_init();
         curl_setopt($curl, CURLOPT_URL, $this->buildUrl($uri, $options));
-        curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, false);
         curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($curl, CURLOPT_HEADER, true);
         curl_setopt($curl, CURLOPT_HTTPHEADER, $this->parseHeaders($options));
