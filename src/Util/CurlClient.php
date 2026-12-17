@@ -3,6 +3,7 @@
 namespace Paytrail\SDK\Util;
 
 use Paytrail\SDK\Exception\ClientException;
+use Paytrail\SDK\Exception\RequestException;
 use Paytrail\SDK\Response\CurlResponse;
 
 class CurlClient
@@ -24,12 +25,12 @@ class CurlClient
      * @param array $options
      * @return CurlResponse
      * @throws \Paytrail\SDK\Exception\ClientException
+     * @throws \Paytrail\SDK\Exception\RequestException
      */
     public function request(string $method, string $uri, array $options)
     {
         $curl = curl_init();
         curl_setopt($curl, CURLOPT_URL, $this->buildUrl($uri, $options));
-        curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, false);
         curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($curl, CURLOPT_HEADER, true);
         curl_setopt($curl, CURLOPT_HTTPHEADER, $this->parseHeaders($options));
@@ -43,6 +44,15 @@ class CurlClient
 
         $response = curl_exec($curl);
 
+        // No response at all (timeout, DNS failure, connection refused), same as Guzzle's ConnectException.
+        if ($response === false) {
+            $exception = new RequestException(curl_error($curl), curl_errno($curl));
+            if (PHP_VERSION_ID < 80000) {
+                curl_close($curl);
+            }
+            throw $exception;
+        }
+
         $statusCode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
 
         $header_size = curl_getinfo($curl, CURLINFO_HEADER_SIZE);
@@ -52,8 +62,31 @@ class CurlClient
             curl_close($curl);
         }
 
-        if ($statusCode == 400) {
-            throw new ClientException($body, $statusCode);
+        return $this->createResponse($headers, $body, $statusCode);
+    }
+
+    /**
+     * Turn the raw response into a response object, or throw for error statuses.
+     *
+     * @param string $headers
+     * @param string $body
+     * @param int $statusCode
+     * @return CurlResponse
+     * @throws \Paytrail\SDK\Exception\ClientException
+     * @throws \Paytrail\SDK\Exception\RequestException
+     */
+    protected function createResponse(string $headers, string $body, int $statusCode): CurlResponse
+    {
+        // Same split as Guzzle: 5xx is a failed request, 4xx is a client error.
+        if ($statusCode >= 500) {
+            throw new RequestException($body, $statusCode);
+        }
+
+        if ($statusCode >= 400) {
+            $clientException = new ClientException($body, $statusCode);
+            $clientException->setResponseBody($body);
+            $clientException->setResponseCode($statusCode);
+            throw $clientException;
         }
 
         return new CurlResponse($headers, $body, $statusCode);
