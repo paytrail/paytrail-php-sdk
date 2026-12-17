@@ -4,7 +4,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## [3.0.0] - 2026-12-17
+### Added
+- Card details (`CardInfo` with partial PAN, issuer country code and BIN) on payment status responses
+- Support for PHP 8.6
+
 ### Changed
 - `CurlClient` now throws `ClientException` for all 4xx responses and `RequestException` for all 5xx responses, the same as with Guzzle (previously only 400 and 404 threw an exception)
 - `CurlClient` now throws `RequestException` when no response is received (timeout, DNS failure, connection refused), the same as with Guzzle
