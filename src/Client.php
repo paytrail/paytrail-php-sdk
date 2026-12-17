@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 namespace Paytrail\SDK;
 
+use Paytrail\SDK\Model\CardInfo;
 use Paytrail\SDK\Model\Provider;
 use Paytrail\SDK\Request\AddCardFormRequest;
 use Paytrail\SDK\Request\CitPaymentRequest;
@@ -320,7 +321,14 @@ class Client extends PaytrailClient
                     ->setHref($decoded->href ?? null)
                     ->setProvider($decoded->provider ?? null)
                     ->setFilingCode($decoded->filingCode ?? null)
-                    ->setPaidAt($decoded->paidAt ?? null);
+                    ->setPaidAt($decoded->paidAt ?? null)
+                    ->setCardInfo(isset($decoded->cardInfo)
+                        ? new CardInfo(
+                            $decoded->cardInfo->partialPan ?? null,
+                            $decoded->cardInfo->countryCode ?? null,
+                            $decoded->cardInfo->bin ?? null
+                        )
+                        : null);
             },
             $paymentStatusRequest->getTransactionId()
         );

@@ -9,6 +9,7 @@ declare(strict_types=1);
 namespace Paytrail\SDK\Response;
 
 use Paytrail\SDK\Interfaces\ResponseInterface;
+use Paytrail\SDK\Model\CardInfo;
 
 /**
  * Class PaymentStatusResponse
@@ -99,6 +100,9 @@ class PaymentStatusResponse implements ResponseInterface
      * @var string
      */
     protected $paidAt;
+
+    /** @var CardInfo|null */
+    protected $cardInfo;
 
 
     /**
@@ -354,6 +358,23 @@ class PaymentStatusResponse implements ResponseInterface
     public function setPaidAt(?string $paidAt): PaymentStatusResponse
     {
         $this->paidAt = $paidAt;
+        return $this;
+    }
+
+    /**
+     * Get the card details, or null if Paytrail did not provide them.
+     */
+    public function getCardInfo(): ?CardInfo
+    {
+        return $this->cardInfo;
+    }
+
+    /**
+     * Set the optional card details returned with the payment status.
+     */
+    public function setCardInfo(?CardInfo $cardInfo): PaymentStatusResponse
+    {
+        $this->cardInfo = $cardInfo;
         return $this;
     }
 }
